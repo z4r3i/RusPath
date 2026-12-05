@@ -1,0 +1,96 @@
+'use client';
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+const GOALS = ["سفر", "کار", "دانشگاه", "علاقه شخصی", "مهاجرت"];
+const TIMES = ["۵ دقیقه", "۱۵ دقیقه", "۳۰ دقیقه", "۱ ساعت"];
+const LEVELS = ["صفر", "کمی", "متوسط", "پیشرفته"];
+
+interface Answer { goal: string; time: string; level: string }
+
+export default function OnboardingPage() {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [goal, setGoal] = useState("");
+  const [time, setTime] = useState("");
+  const [level, setLevel] = useState("");
+
+  const canNext = step === 0 ? !!goal : step === 1 ? !!time : !!level;
+
+  const finish = () => {
+    const data: Answer = { goal, time, level };
+    localStorage.setItem("ruspath-onboarding", JSON.stringify(data));
+    router.push("/learn");
+  };
+
+  const questions = [
+    { q: "چرا می‌خواهید روسی یاد بگیرید؟", opts: GOALS, val: goal, set: setGoal },
+    { q: "روزانه چقدر وقت دارید؟", opts: TIMES, val: time, set: setTime },
+    { q: "سطح فعلی شما؟", opts: LEVELS, val: level, set: setLevel },
+  ];
+
+  const q = questions[step];
+
+  return (
+    <main dir="rtl" className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-8">
+      <div className="mb-8 text-center">
+        <div className="mb-2 text-sm font-medium text-emerald-400">RusPath</div>
+        <h1 className="text-3xl font-bold text-white">خوش آمدید</h1>
+        <p className="mt-2 text-neutral-400">چند سؤال کوتاه برای ساخت مسیر یادگیری شما</p>
+      </div>
+
+      <div className="mb-6">
+        <div className="mb-1 flex justify-between text-xs text-neutral-500">
+          <span>مرحله {step + 1} از ۳</span>
+          <span>{Math.round(((step + (canNext ? 1 : 0)) / 3) * 100)}%</span>
+        </div>
+        <div className="h-2 rounded-full bg-neutral-800">
+          <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: ((step + 1) / 3) * 100 + "%" }} />
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
+        <h2 className="mb-5 text-xl font-semibold text-white">{q.q}</h2>
+        <div className="space-y-3">
+          {q.opts.map((opt) => (
+            <button
+              key={opt}
+              onClick={() => q.set(opt)}
+              className={"w-full rounded-xl border px-4 py-3 text-right transition " + (q.val === opt ? "border-emerald-500 bg-emerald-950 text-white" : "border-neutral-700 bg-neutral-800 text-neutral-300 hover:border-neutral-500")}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 flex justify-between">
+          <button
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            disabled={step === 0}
+            className="rounded-xl bg-neutral-800 px-5 py-2 text-sm text-neutral-300 hover:bg-neutral-700 disabled:opacity-40"
+          >
+            قبلی
+          </button>
+          {step < 2 ? (
+            <button
+              onClick={() => setStep((s) => s + 1)}
+              disabled={!canNext}
+              className="rounded-xl bg-emerald-600 px-6 py-2 font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+            >
+              بعدی
+          </button>
+          ) : (
+            <button
+              onClick={finish}
+              disabled={!canNext}
+              className="rounded-xl bg-emerald-600 px-6 py-2 font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+            >
+              شروع یادگیری
+            </button>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
