@@ -99,6 +99,20 @@ export default function LessonPage() {
           <h2 className="text-xl font-bold text-white">{lesson.grammar.titleFa}</h2>
           <div className="text-xs text-neutral-500" dir="ltr">{lesson.grammar.title}</div>
           <p className="text-neutral-300 leading-relaxed">{lesson.grammar.explanation}</p>
+          {lesson.grammar.table && lesson.grammar.table.length > 0 && (
+            <div className="overflow-hidden rounded-xl border border-neutral-800">
+              <table className="w-full text-sm">
+                <tbody>
+                  {lesson.grammar.table.map((row, i) => (
+                    <tr key={i} className={i % 2 === 0 ? "bg-neutral-900" : "bg-neutral-900/50"}>
+                      <td className="px-4 py-2 text-lg text-white" dir="ltr">{row.ru}</td>
+                      <td className="px-4 py-2 text-neutral-300">{row.fa}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <div className="space-y-2 rounded-xl border border-neutral-800 bg-neutral-900 p-4">
             <div className="mb-2 text-sm font-medium text-emerald-400">مثال‌ها</div>
             {lesson.grammar.examples.map((ex, i) => (

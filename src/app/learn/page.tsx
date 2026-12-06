@@ -31,7 +31,7 @@ export default function LearnPage() {
       <div className="space-y-4">
         {LEVELS.map((lvl) => {
           const colors = COLOR_CLASSES[lvl.color];
-          const lessons = lvl.level === "A1" ? lessonMeta : [];
+          const lessons = lessonMeta.filter((m) => m.level === lvl.level);
           return (
             <div key={lvl.level} className={`rounded-2xl border ${colors.border} ${colors.bg} p-5`}>
               <div className="mb-2 flex items-center gap-3">

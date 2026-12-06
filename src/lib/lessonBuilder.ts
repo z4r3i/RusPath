@@ -137,5 +137,27 @@ export function buildLesson(seed: LessonSeed): Lesson {
     answer: listenWord.fa,
   });
 
+
+  // 11) reverse MC on later word (fa -> ru)
+  const rev2 = v[8] || v[1];
+  if (rev2) ex.push({
+    id: eid(11), type: "multiple-choice",
+    prompt: "Как будет «" + rev2.fa + "» по-русски?",
+    promptFa: "«" + rev2.fa + "» به روسی چه می‌شود؟",
+    options: shuffle(rng, [rev2.ru, ...distract(rev2.ru, ruPool, 3)]),
+    answer: rev2.ru,
+  });
+
+  // 12) second match set (later words)
+  if (v.length >= 10) {
+    const m2 = v.slice(6, 10);
+    ex.push({
+      id: eid(12), type: "match",
+      prompt: "Соедините слова и переводы",
+      promptFa: "هر واژه را به معنی درست وصل کنید",
+      pairs: m2.map((w) => ({ left: w.ru, right: w.fa })),
+      answer: m2.map((w) => w.ru + "-" + w.fa).join("; "),
+    });
+  }
   return { ...seed, exercises: ex };
 }
