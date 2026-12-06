@@ -32,52 +32,73 @@ export function buildLesson(seed: LessonSeed): Lesson {
   const ex: Exercise[] = [];
   const v = seed.vocabulary;
   const eid = (n: number) => seed.id + "-e" + n;
+  const faPool = v.map((w) => w.fa);
+  const ruPool = v.map((w) => w.ru);
+  const distract = (correct: string, pool: string[], n: number) =>
+    shuffle(rng, pool.filter((x) => x !== correct)).slice(0, n);
 
-  if (v[0]) {
-    ex.push({
-      id: eid(1), type: "multiple-choice",
-      prompt: "Что означает «" + v[0].ru + "»?",
-      promptFa: "معنی «" + v[0].ru + "» چیست؟",
-      options: shuffle(rng, [v[0].fa, ...shuffle(rng, v.slice(1).map((w) => w.fa)).slice(0, 3)]),
-      answer: v[0].fa,
-    });
-  }
+  // 1) meaning MC (ru -> fa)
+  ex.push({
+    id: eid(1), type: "multiple-choice",
+    prompt: "Что означает «" + v[0].ru + "»?",
+    promptFa: "معنی «" + v[0].ru + "» چیست؟",
+    options: shuffle(rng, [v[0].fa, ...distract(v[0].fa, faPool, 3)]),
+    answer: v[0].fa,
+  });
 
-  if (v[1]) {
-    ex.push({
-      id: eid(2), type: "multiple-choice",
-      prompt: "Как будет «" + v[1].fa + "» по-русски?",
-      promptFa: "«" + v[1].fa + "» به روسی چه می‌شود؟",
-      options: shuffle(rng, [v[1].ru, ...shuffle(rng, v.filter((_, i) => i !== 1).map((w) => w.ru)).slice(0, 3)]),
-      answer: v[1].ru,
-    });
-  }
+  // 2) reverse MC (fa -> ru)
+  if (v[1]) ex.push({
+    id: eid(2), type: "multiple-choice",
+    prompt: "Как будет «" + v[1].fa + "» по-русски?",
+    promptFa: "«" + v[1].fa + "» به روسی چه می‌شود؟",
+    options: shuffle(rng, [v[1].ru, ...distract(v[1].ru, ruPool, 3)]),
+    answer: v[1].ru,
+  });
 
-  if (v[2]) {
-    ex.push({
-      id: eid(3), type: "fill-blank",
-      prompt: v[2].fa + " — ?",
-      promptFa: "واژه‌ی روسی برای «" + v[2].fa + "» را بنویسید",
-      answer: v[2].ru,
-      hint: "حروف اول: " + v[2].ru.slice(0, 3) + "...",
-    });
-  }
+  // 3) listening MC (audio -> meaning)
+  if (v[2]) ex.push({
+    id: eid(3), type: "multiple-choice",
+    prompt: "Прослушайте и выберите значение",
+    promptFa: "گوش کنید و معنی را انتخاب کنید",
+    audioText: v[2].ru,
+    options: shuffle(rng, [v[2].fa, ...distract(v[2].fa, faPool, 3)]),
+    answer: v[2].fa,
+  });
 
-  const wLine = seed.dialogue.lines.map((l) => l.ru.replace(/[.!?,]/g, "")).find((ru) => { const n = ru.split(" ").length; return n >= 3 && n <= 5; });
-  if (wLine) {
-    ex.push({
-      id: eid(4), type: "word-order",
-      prompt: "Составьте предложение",
-      promptFa: "جمله را با ترتیب درست بسازید",
-      words: shuffle(rng, wLine.split(" ")),
-      answer: wLine,
-    });
-  }
+  // 4) fill-blank with hint
+  if (v[3]) ex.push({
+    id: eid(4), type: "fill-blank",
+    prompt: "Напишите слово: " + v[3].fa,
+    promptFa: "واژهٔ روسی برای «" + v[3].fa + "» را بنویسید",
+    answer: v[3].ru,
+    hint: "حروف اول: " + v[3].ru.slice(0, 3) + "...",
+  });
 
-  if (v.length >= 3) {
-    const m = v.slice(0, 4);
+  // 5) fill-blank no hint
+  if (v[4]) ex.push({
+    id: eid(5), type: "fill-blank",
+    prompt: v[4].fa + " = ?",
+    promptFa: "معادل روسی «" + v[4].fa + "» را تایپ کنید",
+    answer: v[4].ru,
+  });
+
+  // 6) word-order from dialogue
+  const wLine = seed.dialogue.lines.map((l) => l.ru.replace(/[.!?,]/g, "")).find((ru) => {
+    const n = ru.split(" ").length; return n >= 3 && n <= 6;
+  });
+  if (wLine) ex.push({
+    id: eid(6), type: "word-order",
+    prompt: "Составьте предложение",
+    promptFa: "جمله را با ترتیب درست بسازید",
+    words: shuffle(rng, wLine.split(" ")),
+    answer: wLine,
+  });
+
+  // 7) match (up to 6 words)
+  if (v.length >= 4) {
+    const m = v.slice(0, 6);
     ex.push({
-      id: eid(5), type: "match",
+      id: eid(7), type: "match",
       prompt: "Соедините слова и переводы",
       promptFa: "هر واژه را به معنی درست وصل کنید",
       pairs: m.map((w) => ({ left: w.ru, right: w.fa })),
@@ -85,16 +106,36 @@ export function buildLesson(seed: LessonSeed): Lesson {
     });
   }
 
+  // 8) meaning MC on later word
+  const later = v[5] || v[1];
+  if (later) ex.push({
+    id: eid(8), type: "multiple-choice",
+    prompt: "Что означает «" + later.ru + "»?",
+    promptFa: "معنی «" + later.ru + "» چیست؟",
+    options: shuffle(rng, [later.fa, ...distract(later.fa, faPool, 3)]),
+    answer: later.fa,
+  });
+
+  // 9) dictation
   const dLine = [...seed.dialogue.lines].sort((x, y) => x.ru.length - y.ru.length)[0];
-  if (dLine) {
-    ex.push({
-      id: eid(6), type: "dictation",
-      prompt: "Прослушайте и напишите",
-      promptFa: "بشنوید و جمله را بنویسید",
-      audioText: dLine.ru,
-      answer: dLine.ru,
-    });
-  }
+  if (dLine) ex.push({
+    id: eid(9), type: "dictation",
+    prompt: "Прослушайте и напишите",
+    promptFa: "بشنوید و جمله را دقیقاً بنویسید",
+    audioText: dLine.ru,
+    answer: dLine.ru,
+  });
+
+  // 10) listening MC on later word
+  const listenWord = v[7] || v[2];
+  if (listenWord) ex.push({
+    id: eid(10), type: "multiple-choice",
+    prompt: "Прослушайте и выберите значение",
+    promptFa: "گوش کنید و معنی را انتخاب کنید",
+    audioText: listenWord.ru,
+    options: shuffle(rng, [listenWord.fa, ...distract(listenWord.fa, faPool, 3)]),
+    answer: listenWord.fa,
+  });
 
   return { ...seed, exercises: ex };
 }

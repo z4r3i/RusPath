@@ -61,6 +61,11 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
       <div className="mb-4 text-lg font-medium text-white">{exercise.promptFa || exercise.prompt}</div>
       {exercise.hint && !checked && <div className="mb-3 text-sm text-amber-400">راهنما: {exercise.hint}</div>}
 
+      {exercise.audioText && (exercise.type === "multiple-choice" || exercise.type === "dictation") && (
+        <div className="mb-4">
+          <button onClick={() => speak(exercise.audioText!)} className="rounded-lg bg-emerald-950 px-4 py-2 text-sm text-emerald-300 hover:bg-emerald-900">🔊 پخش صدا</button>
+        </div>
+      )}
       {/* Multiple choice */}
       {exercise.type === "multiple-choice" && (
         <div className="grid grid-cols-2 gap-3">
@@ -88,14 +93,6 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
       {/* Fill blank / Dictation */}
       {(exercise.type === "fill-blank" || exercise.type === "dictation") && (
         <div className="space-y-3">
-          {exercise.type === "dictation" && exercise.audioText && (
-            <button
-              onClick={() => speak(exercise.audioText!)}
-              className="rounded-lg bg-neutral-800 px-4 py-2 text-sm text-neutral-200 hover:bg-neutral-700"
-            >
-              🔊 پخش صدا
-            </button>
-          )}
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
