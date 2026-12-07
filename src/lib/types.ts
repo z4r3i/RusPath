@@ -39,6 +39,7 @@ export interface Exercise {
   pairs?: { left: string; right: string }[];
   words?: string[];
   hint?: string;
+  context?: string;
 }
 
 export interface Lesson {

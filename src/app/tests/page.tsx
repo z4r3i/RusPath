@@ -5,10 +5,19 @@ import Link from "next/link";
 import { allLessons } from "@/data/lessons";
 import type { Exercise } from "@/lib/types";
 
+function rng(seed: string): () => number {
+  let s = 7;
+  for (let i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) % 2147483647;
+  if (s === 0) s = 42;
+  return () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+}
+
 type Phase = "intro" | "running" | "done";
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export default function TestsPage() {
   const [phase, setPhase] = useState<Phase>("intro");
+  const [level, setLevel] = useState("A1");
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
@@ -16,15 +25,16 @@ export default function TestsPage() {
 
   const questions = useMemo<Exercise[]>(() => {
     const pool: Exercise[] = [];
-    allLessons.forEach((l) => {
+    allLessons.filter((l) => l.level === level).forEach((l) => {
       l.exercises.filter((e) => e.type === "multiple-choice" || e.type === "fill-blank").forEach((e) => pool.push(e));
     });
+    const r = rng("ruspath-tests-" + level);
     for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(r() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    return pool.slice(0, 10);
-  }, []);
+    return pool.slice(0, 20);
+  }, [level]);
 
   const score = results.filter((r) => r.correct).length;
   const percent = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
@@ -63,12 +73,25 @@ export default function TestsPage() {
       <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-center">
           <div className="mb-2 text-xs font-medium text-emerald-400">ارزیابی</div>
-          <h1 className="mb-3 text-3xl font-bold text-white">آزمون سطح A1</h1>
-          <p className="mb-6 text-neutral-400">۱۰ سؤال از واژگان و دستور درس‌های A1 — نتیجه در پایان نشان داده می‌شود</p>
+          <h1 className="mb-3 text-3xl font-bold text-white">آزمون سطح {level}</h1>
+          <p className="mb-6 text-neutral-400">{questions.length} سؤال از واژگان و دستور درس‌های {level} — نتیجه در پایان نشان داده می‌شود</p>
+          <div className="mb-6 flex flex-wrap justify-center gap-2">
+            {LEVELS.map((lv) => (
+              <button
+                key={lv}
+                onClick={() => setLevel(lv)}
+                className={`rounded-lg px-3 py-1.5 text-xs transition ${
+                  level === lv ? "bg-emerald-600 text-white" : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
+                }`}
+              >
+                {lv}
+              </button>
+            ))}
+          </div>
           <div className="mb-6 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-neutral-800 p-3"><div className="text-2xl font-bold text-white">{questions.length}</div><div className="text-xs text-neutral-400">سؤال</div></div>
-            <div className="rounded-xl bg-neutral-800 p-3"><div className="text-2xl font-bold text-blue-400">A1</div><div className="text-xs text-neutral-400">سطح</div></div>
-            <div className="rounded-xl bg-neutral-800 p-3"><div className="text-2xl font-bold text-amber-400">۴</div><div className="text-xs text-neutral-400">درس</div></div>
+            <div className="rounded-xl bg-neutral-800 p-3"><div className="text-2xl font-bold text-blue-400">{level}</div><div className="text-xs text-neutral-400">سطح</div></div>
+            <div className="rounded-xl bg-neutral-800 p-3"><div className="text-2xl font-bold text-amber-400">{allLessons.filter((l) => l.level === level).length}</div><div className="text-xs text-neutral-400">درس</div></div>
           </div>
           <button onClick={start} className="rounded-xl bg-emerald-600 px-8 py-3 font-semibold text-white hover:bg-emerald-500">شروع آزمون</button>
         </div>

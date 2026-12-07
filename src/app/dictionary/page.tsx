@@ -8,7 +8,11 @@ export default function DictionaryPage() {
   const [category, setCategory] = useState<string>("all");
 
   const allWords = useMemo(() => {
-    return allLessons.flatMap((l) => l.vocabulary.map((v) => ({ ...v, lessonTitle: l.titleFa })));
+    const lines = allLessons.flatMap((l) => l.dialogue.lines);
+    return allLessons.flatMap((l) => l.vocabulary.map((v) => {
+      const line = lines.find((ln) => ln.ru.toLowerCase().includes(v.ru.toLowerCase()));
+      return { ...v, lessonTitle: l.titleFa, example: line ? { ru: line.ru, fa: line.fa } : null };
+    }));
   }, []);
 
   const categories = useMemo(() => {
@@ -91,6 +95,9 @@ export default function DictionaryPage() {
               <div className="text-right">
                 <div className="text-neutral-200">{word.fa}</div>
                 <div className="mt-0.5 text-xs text-neutral-600">{word.category}</div>
+                {word.example && (
+                  <div className="mt-1 text-xs text-neutral-500" dir="ltr">{word.example.ru} — {word.example.fa}</div>
+                )}
               </div>
             </button>
           ))}

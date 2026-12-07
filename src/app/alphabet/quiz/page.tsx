@@ -6,10 +6,18 @@ import { alphabet, type Letter } from "@/lib/alphabet";
 
 type Phase = "intro" | "running" | "done";
 
-function shuffle<T>(arr: T[]): T[] {
-  const r = [...arr];
-  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
-  return r;
+function rng(seed: string): () => number {
+  let s = 7;
+  for (let i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) % 2147483647;
+  if (s === 0) s = 42;
+  return () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+}
+
+function shuffle<T>(arr: T[], seed: string): T[] {
+  const r = rng(seed);
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
 }
 
 interface Q { letter: Letter; options: string[]; promptType: "sound" | "letter" }
@@ -22,17 +30,17 @@ export default function AlphabetQuizPage() {
   const [score, setScore] = useState(0);
 
   const questions = useMemo<Q[]>(() => {
-    return shuffle(alphabet).slice(0, 10).map((letter) => {
-      const promptType = Math.random() < 0.5 ? "sound" : "letter";
+    return shuffle(alphabet, "alphabet-quiz").slice(0, 10).map((letter, idx) => {
+      const promptType = (letter.order + idx) % 2 === 0 ? "sound" : "letter";
       const distractorPool = alphabet.filter((l) => l.order !== letter.order);
-      const distractors = shuffle(distractorPool).slice(0, 3);
+      const distractors = shuffle(distractorPool, `distractors-${letter.order}`);
       const correct = promptType === "sound" ? letter.lower : letter.fa;
       const opts = promptType === "sound"
-        ? shuffle([correct, ...distractors.map((d) => d.lower)])
-        : shuffle([correct, ...distractors.map((d) => d.fa)]);
+        ? shuffle([correct, ...distractors.map((d) => d.lower)], `sound-${letter.order}`)
+        : shuffle([correct, ...distractors.map((d) => d.fa)], `letter-${letter.order}`);
       return { letter, options: opts, promptType };
     });
-  }, [phase]);
+  }, []);
 
   const q = questions[i];
   const correctAnswer = q ? (q.promptType === "sound" ? q.letter.lower : q.letter.fa) : "";

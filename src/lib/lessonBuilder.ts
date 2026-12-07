@@ -159,5 +159,87 @@ export function buildLesson(seed: LessonSeed): Lesson {
       answer: m2.map((w) => w.ru + "-" + w.fa).join("; "),
     });
   }
+  // 13) meaning MC on later word (v[9])
+  if (v[9]) ex.push({
+    id: eid(13), type: "multiple-choice",
+    prompt: "Что означает «" + v[9].ru + "»?",
+    promptFa: "معنی «" + v[9].ru + "» چیست؟",
+    options: shuffle(rng, [v[9].fa, ...distract(v[9].fa, faPool, 3)]),
+    answer: v[9].fa,
+  });
+
+  // 14) reverse MC on later word (v[10])
+  if (v[10]) ex.push({
+    id: eid(14), type: "multiple-choice",
+    prompt: "Как будет «" + v[10].fa + "» по-русски?",
+    promptFa: "«" + v[10].fa + "» به روسی چه می‌شود؟",
+    options: shuffle(rng, [v[10].ru, ...distract(v[10].ru, ruPool, 3)]),
+    answer: v[10].ru,
+  });
+
+  // 15) listening MC on later word (v[11])
+  if (v[11]) ex.push({
+    id: eid(15), type: "multiple-choice",
+    prompt: "Прослушайте и выберите значение",
+    promptFa: "گوش کنید و معنی را انتخاب کنید",
+    audioText: v[11].ru,
+    options: shuffle(rng, [v[11].fa, ...distract(v[11].fa, faPool, 3)]),
+    answer: v[11].fa,
+  });
+
+  // 16) fill-blank with hint (v[12])
+  if (v[12]) ex.push({
+    id: eid(16), type: "fill-blank",
+    prompt: "Напишите слово: " + v[12].fa,
+    promptFa: "واژهٔ روسی برای «" + v[12].fa + "» را بنویسید",
+    answer: v[12].ru,
+    hint: "حروف اول: " + v[12].ru.slice(0, 3) + "...",
+  });
+
+  // 17) fill-blank no hint (v[13])
+  if (v[13]) ex.push({
+    id: eid(17), type: "fill-blank",
+    prompt: v[13].fa + " = ?",
+    promptFa: "معادل روسی «" + v[13].fa + "» را تایپ کنید",
+    answer: v[13].ru,
+  });
+
+  // 18) word-order from a grammar example sentence
+  const gLine = seed.grammar.examples
+    .map((g) => g.ru.replace(/[.!?,]/g, ""))
+    .find((ru) => {
+      const n = ru.split(" ").length;
+      return n >= 3 && n <= 6;
+    });
+  if (gLine) ex.push({
+    id: eid(18), type: "word-order",
+    prompt: "Составьте предложение из примера грамматики",
+    promptFa: "جملهٔ مثال دستور را با ترتیب درست بسازید",
+    words: shuffle(rng, gLine.split(" ")),
+    answer: gLine,
+  });
+
+  // 19) dialogue comprehension: fill a vocabulary word into a dialogue line
+  const comp = (() => {
+    for (let i = 0; i < v.length; i++) {
+      const w = v[i];
+      const line = seed.dialogue.lines.find((l) => l.ru.toLowerCase().includes(w.ru.toLowerCase()));
+      if (line) {
+        const idx = line.ru.toLowerCase().indexOf(w.ru.toLowerCase());
+        const actual = line.ru.slice(idx, idx + w.ru.length);
+        return { word: w, context: line.ru.replace(actual, "___") };
+      }
+    }
+    return null;
+  })();
+  if (comp) ex.push({
+    id: eid(19), type: "fill-blank",
+    prompt: "Полностью заполните строку диалога",
+    promptFa: "جملهٔ دیالوگ را با واژهٔ «" + comp.word.fa + "» کامل کنید",
+    context: comp.context,
+    answer: comp.word.ru,
+    hint: "حروف اول: " + comp.word.ru.slice(0, 3) + "...",
+  });
+
   return { ...seed, exercises: ex };
 }

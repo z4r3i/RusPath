@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import { allLessons } from "@/data/lessons";
 
@@ -10,9 +10,11 @@ interface SRWindow extends Window {
 }
 
 export default function SpeakingPage() {
-  const phrases = allLessons.flatMap((l) =>
-    l.dialogue.lines.map((ln) => ({ ru: ln.ru, fa: ln.fa, lesson: l.titleFa }))
+  const allPhrases = allLessons.flatMap((l) =>
+    l.dialogue.lines.map((ln) => ({ ru: ln.ru, fa: ln.fa, lesson: l.titleFa, level: l.level }))
   );
+  const [level, setLevel] = useState("all");
+  const phrases = useMemo(() => level === "all" ? allPhrases : allPhrases.filter((p) => p.level === level), [allPhrases, level]);
   const [idx, setIdx] = useState(0);
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
@@ -27,7 +29,7 @@ export default function SpeakingPage() {
 
   function scoreSpeech(target: string, said: string) {
     const norm = (s: string) =>
-      s.toLowerCase().replace(/[.,!?]/g, " ").replace(/s+/g, " ").trim();
+      s.toLowerCase().replace(/[.,!?]/g, " ").replace(/\s+/g, " ").trim();
     const t = norm(target).split(" ");
     const s = norm(said).split(" ");
     let hits = 0;
@@ -76,6 +78,20 @@ export default function SpeakingPage() {
         <h1 className="text-3xl font-bold text-white">تمرین تلفظ</h1>
         <p className="mt-2 text-sm text-neutral-400">جمله را بلند بخوانید — سیستم تلفظ شما را ارزیابی می‌کند</p>
       </header>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {["all", "A1", "A2", "B1", "B2", "C1", "C2"].map((lv) => (
+          <button
+            key={lv}
+            onClick={() => { setLevel(lv); setIdx(0); }}
+            className={`rounded-lg px-3 py-1.5 text-xs transition ${
+              level === lv ? "bg-emerald-600 text-white" : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
+            }`}
+          >
+            {lv === "all" ? "همه" : lv}
+          </button>
+        ))}
+      </div>
 
       {!supported && (
         <div className="mb-6 rounded-xl border border-amber-800 bg-amber-950/40 p-4 text-sm text-amber-300">

@@ -4,18 +4,40 @@ import { useState, useEffect } from "react";
 import { allLessons } from "@/data/lessons";
 import { addCards, getDueCards, reviewCard, type SRSCard } from "@/lib/srs";
 
+function updateStreak() {
+  if (typeof window === "undefined") return;
+  const today = new Date().toLocaleDateString("en-CA");
+  const yesterday = new Date(Date.now() - 86400000).toLocaleDateString("en-CA");
+  const prevDate = localStorage.getItem("ruspath-streak-date") || "";
+  const prevCount = parseInt(localStorage.getItem("ruspath-streak") || "0", 10);
+  let count = prevCount;
+  if (prevDate === today) count = prevCount;
+  else if (prevDate === yesterday) count = prevCount + 1;
+  else count = 1;
+  localStorage.setItem("ruspath-streak", String(count));
+  localStorage.setItem("ruspath-streak-date", today);
+}
+
 export default function PracticePage() {
   const [cards, setCards] = useState<SRSCard[]>([]);
+  const [ready, setReady] = useState(false);
   const [current, setCurrent] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [stats, setStats] = useState({ reviewed: 0, again: 0, good: 0, easy: 0 });
-  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
     addCards(allLessons.flatMap((l) => l.vocabulary));
     setCards(getDueCards());
-    setInitialized(true);
+    setReady(true);
   }, []);
+
+  if (!ready) {
+    return (
+      <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8 text-center text-neutral-400">
+        در حال بارگذاری کارت‌ها...
+      </main>
+    );
+  }
+  const [revealed, setRevealed] = useState(false);
+  const [stats, setStats] = useState({ reviewed: 0, again: 0, good: 0, easy: 0 });
 
   const speak = (text: string) => {
     const u = new SpeechSynthesisUtterance(text);
@@ -27,6 +49,7 @@ export default function PracticePage() {
     if (cards.length === 0) return;
     const card = cards[current];
     reviewCard(card.vocabId, quality);
+    updateStreak();
     setStats((s) => ({
       reviewed: s.reviewed + 1,
       again: s.again + (quality === 0 ? 1 : 0),
@@ -47,10 +70,6 @@ export default function PracticePage() {
     setRevealed(false);
     setStats({ reviewed: 0, again: 0, good: 0, easy: 0 });
   };
-
-  if (!initialized) {
-    return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8"><div className="text-neutral-400">در حال بارگذاری...</div></main>;
-  }
 
   if (cards.length === 0) {
     return (

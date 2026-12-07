@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { lessonMeta } from "@/data/lessons";
 
 const GOALS = ["سفر", "کار", "دانشگاه", "علاقه شخصی", "مهاجرت"];
 const TIMES = ["۵ دقیقه", "۱۵ دقیقه", "۳۰ دقیقه", "۱ ساعت"];
@@ -21,7 +22,11 @@ export default function OnboardingPage() {
   const finish = () => {
     const data: Answer = { goal, time, level };
     localStorage.setItem("ruspath-onboarding", JSON.stringify(data));
-    router.push("/learn");
+    const map: Record<string, string> = { "صفر": "A1", "کمی": "A2", "متوسط": "B1", "پیشرفته": "C1" };
+    const cefr = map[level] || "A1";
+    localStorage.setItem("ruspath-level", cefr);
+    const first = lessonMeta.find((m) => m.level === cefr);
+    router.push(first ? `/lesson?id=${first.id}` : "/learn");
   };
 
   const questions = [

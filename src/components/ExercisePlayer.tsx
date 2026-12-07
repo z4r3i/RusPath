@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import type { Exercise } from "@/lib/types";
 
 interface Props {
@@ -18,6 +18,19 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
   const [leftPick, setLeftPick] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [correct, setCorrect] = useState(false);
+
+  const rightOrder = useMemo(() => {
+    let s = 7;
+    for (let i = 0; i < exercise.id.length; i++) s = (s * 31 + exercise.id.charCodeAt(i)) % 2147483647;
+    if (s === 0) s = 42;
+    const arr = (exercise.pairs || []).map((p) => p.right);
+    for (let i = arr.length - 1; i > 0; i--) {
+      s = (s * 48271) % 2147483647;
+      const j = Math.floor((s / 2147483647) * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [exercise.id, exercise.pairs]);
 
   const normalize = (s: string) => s.trim().toLowerCase().replace(/ё/g, "е");
 
@@ -59,6 +72,9 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
         تمرین {index + 1} از {total}
       </div>
       <div className="mb-4 text-lg font-medium text-white">{exercise.promptFa || exercise.prompt}</div>
+      {exercise.context && (
+        <div className="mb-3 rounded-xl bg-neutral-800/50 p-3 text-lg text-white" dir="ltr">{exercise.context}</div>
+      )}
       {exercise.hint && !checked && <div className="mb-3 text-sm text-amber-400">راهنما: {exercise.hint}</div>}
 
       {exercise.audioText && (exercise.type === "multiple-choice" || exercise.type === "dictation") && (
@@ -134,6 +150,49 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
               پاک کردن
             </button>
           )}
+        </div>
+      )}
+
+      {/* Match */}
+      {exercise.type === "match" && (
+        <div className="space-y-3">
+          <p className="text-sm text-neutral-400">اول واژهٔ روسی را انتخاب کنید، سپس معنی فارسی آن را</p>
+          <div className="flex flex-wrap gap-2">
+            {(exercise.pairs || []).map((pr) => (
+              <button
+                key={pr.left}
+                onClick={() => !checked && setLeftPick(pr.left)}
+                disabled={checked}
+                className={`rounded-lg border px-3 py-2 text-lg transition ${
+                  leftPick === pr.left
+                    ? "border-emerald-500 bg-emerald-950 text-white"
+                    : matchPicks[pr.left]
+                    ? "border-emerald-800 bg-emerald-900/40 text-white"
+                    : "border-neutral-700 bg-neutral-800 text-neutral-200 hover:border-neutral-500"
+                }`}
+                dir="ltr"
+              >
+                {pr.left}
+                {matchPicks[pr.left] && <span className="mr-2 text-sm text-emerald-400">→ {matchPicks[pr.left]}</span>}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {rightOrder.map((right) => (
+              <button
+                key={right}
+                onClick={() => { if (leftPick) setMatchPicks((prev) => ({ ...prev, [leftPick!]: right })); }}
+                disabled={checked}
+                className={`rounded-lg border px-3 py-2 text-lg transition ${
+                  Object.values(matchPicks).includes(right)
+                    ? "border-emerald-800 bg-emerald-900/40 text-neutral-400"
+                    : "border-neutral-700 bg-neutral-800 text-neutral-200 hover:border-neutral-500"
+                }`}
+              >
+                {right}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

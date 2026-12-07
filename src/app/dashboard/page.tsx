@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { allLessons } from "@/data/lessons";
-import { getCards } from "@/lib/srs";
+import { getCards, type SRSCard } from "@/lib/srs";
 
 interface Stats {
   totalWords: number;
@@ -12,33 +12,28 @@ interface Stats {
 }
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState<Stats>({ totalWords: 0, learned: 0, due: 0, streak: 0 });
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [cards, setCards] = useState<SRSCard[]>([]);
 
   useEffect(() => {
-    const cards = getCards();
+    const c = getCards();
     const now = Date.now();
-    const learned = cards.filter((c) => c.repetitions > 0).length;
-    const due = cards.filter((c) => c.dueAt <= now).length;
-
-    const streakKey = "ruspath-streak";
-    const lastStudy = localStorage.getItem("ruspath-last-study");
-    const today = new Date().toDateString();
-    let streak = parseInt(localStorage.getItem(streakKey) || "0");
-    if (lastStudy !== today) {
-      const yesterday = new Date(Date.now() - 86400000).toDateString();
-      streak = lastStudy === yesterday ? streak : lastStudy ? 0 : streak;
-      localStorage.setItem("ruspath-last-study", today);
-      localStorage.setItem(streakKey, String(streak || 1));
-      streak = streak || 1;
-    }
-
+    const learned = c.filter((x) => x.repetitions > 0).length;
+    const due = c.filter((x) => x.dueAt <= now).length;
+    const streak = parseInt(localStorage.getItem("ruspath-streak") || "0", 10);
     const totalWords = allLessons.reduce((n, l) => n + l.vocabulary.length, 0);
     setStats({ totalWords, learned, due, streak });
-    setLoading(false);
+    setCards(c);
   }, []);
 
-  const cards = typeof window !== "undefined" ? getCards() : [];
+  if (!stats) {
+    return (
+      <main dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
+        <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-center text-neutral-400">در حال بارگذاری...</div>
+      </main>
+    );
+  }
+
   const progressPercent = stats.totalWords > 0 ? (stats.learned / stats.totalWords) * 100 : 0;
 
   return (
@@ -48,10 +43,7 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-bold text-white">داشبورد</h1>
       </header>
 
-      {loading ? (
-        <div className="text-neutral-400">در حال بارگذاری...</div>
-      ) : (
-        <div className="space-y-6">
+      <div className="space-y-6">
           {/* Summary cards */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-4 text-center">
@@ -75,14 +67,14 @@ export default function DashboardPage() {
           {/* Progress bar */}
           <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
             <div className="mb-2 flex justify-between">
-              <span className="text-sm text-neutral-400">پیشرفت سطح A1</span>
+              <span className="text-sm text-neutral-400">پیشرفت واژگان</span>
               <span className="text-sm font-medium text-emerald-400">{Math.round(progressPercent)}%</span>
             </div>
             <div className="h-3 rounded-full bg-neutral-800">
               <div className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all" style={{ width: `${progressPercent}%` }} />
             </div>
             <div className="mt-2 text-xs text-neutral-500">
-              {stats.learned} از {stats.totalWords} واژه درس اول یادگرفته شد
+              {stats.learned} از {stats.totalWords} واژه یادگرفته شد
             </div>
           </div>
 
@@ -117,7 +109,6 @@ export default function DashboardPage() {
             </a>
           </div>
         </div>
-      )}
     </main>
   );
 }

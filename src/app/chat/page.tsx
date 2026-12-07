@@ -4,28 +4,20 @@ import { useState, useRef, useEffect } from "react";
 
 interface Msg { role: "user" | "assistant"; content: string; fa?: string }
 
+const GREETING = "Здравствуйте! Меня зовут Анна. Давайте поговорим по-русски. (سلام! من آننا هستم. بیایید به روسی صحبت کنیم.)";
+
+const readSetting = (key: string) => (typeof window !== "undefined" ? localStorage.getItem(key) || "" : "");
+
 export default function ChatPage() {
-  const [messages, setMessages] = useState<Msg[]>([]);
+  const [messages, setMessages] = useState<Msg[]>(() => [{ role: "assistant", content: GREETING }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [baseUrl, setBaseUrl] = useState("");
-  const [apiKey, setApiKey] = useState("");
-  const [model, setModel] = useState("");
-  const [loaded, setLoaded] = useState(false);
+  const [baseUrl, setBaseUrl] = useState(() => readSetting("ruspath-chat-url"));
+  const [apiKey, setApiKey] = useState(() => readSetting("ruspath-chat-key"));
+  const [model, setModel] = useState(() => readSetting("ruspath-chat-model"));
   const endRef = useRef<HTMLDivElement>(null);
-
-  const GREETING = "Здравствуйте! Меня зовут Анна. Давайте поговорим по-русски. (سلام! من آننا هستم. بیایید به روسی صحبت کنیم.)";
-
-  useEffect(() => {
-    setBaseUrl(localStorage.getItem("ruspath-chat-url") || "");
-    setApiKey(localStorage.getItem("ruspath-chat-key") || "");
-    setModel(localStorage.getItem("ruspath-chat-model") || "");
-    setMessages([{ role: "assistant", content: GREETING }]);
-    setLoaded(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading]);
 
@@ -52,10 +44,11 @@ export default function ChatPage() {
       const url = baseUrl.replace(/\/$/, "") + "/chat/completions";
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (apiKey) headers.Authorization = "Bearer " + apiKey;
+      const lvl = readSetting("ruspath-level") || "A1";
       const body = JSON.stringify({
         model,
         messages: [
-          { role: "system", content: "You are Anna, a friendly Russian tutor. Chat in simple Russian (A1-B1). Keep replies short. After your Russian reply, add a line starting with FA: containing a Persian translation." },
+          { role: "system", content: `You are Anna, a friendly Russian tutor. Chat in simple Russian at ${lvl} CEFR level. Keep replies short. After your Russian reply, add a line starting with FA: containing a Persian translation.` },
           ...next.map((m) => ({ role: m.role, content: m.content }))
         ],
         temperature: 0.7
@@ -73,8 +66,6 @@ export default function ChatPage() {
       setError("خطا در ارتباط با سرور: " + (e as Error).message);
     } finally { setLoading(false); }
   }
-
-  if (!loaded) return <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8"><div className="text-neutral-400">...</div></main>;
 
   return (
     <main dir="rtl" className="mx-auto flex max-w-2xl flex-col px-4" style={{ height: "calc(100vh - 64px)" }}>
