@@ -17,7 +17,7 @@ export default function LibraryPage() {
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6">
         <div className="mb-1 text-xs font-medium text-emerald-400">دیالوگ‌های واقعی</div>
-        <h1 className="text-3xl font-bold text-white">کتابخانه دیالوگ</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">کتابخانه دیالوگ</h1>
         <p className="mt-2 text-sm text-neutral-400">تمام دیالوگ‌های درس‌ها — روی هر جمله کلیک کنید تا بشنوید</p>
       </header>
 

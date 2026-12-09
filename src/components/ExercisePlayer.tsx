@@ -84,7 +84,7 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
       )}
       {/* Multiple choice */}
       {exercise.type === "multiple-choice" && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {exercise.options?.map((opt) => (
             <button
               key={opt}
@@ -205,7 +205,7 @@ export default function ExercisePlayer({ exercise, onAnswer, index, total }: Pro
       )}
 
       {/* Buttons */}
-      <div className="mt-5 flex gap-3">
+      <div className="mt-5 flex flex-wrap gap-3">
         {!checked ? (
           <button
             onClick={check}

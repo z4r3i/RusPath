@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { alphabet, type Letter, type LetterType } from "@/lib/alphabet";
+import { appPath } from "@/lib/paths";
 
 type Tab = "all" | "vowel" | "consonant" | "sign";
 
@@ -45,13 +46,13 @@ export default function AlphabetPage() {
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6">
         <div className="mb-1 text-xs font-medium text-emerald-400">Алфавит · الفبا</div>
-        <h1 className="text-3xl font-bold text-white">الفبای روسی (۳۳ حرف)</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">الفبای روسی (۳۳ حرف)</h1>
         <p className="mt-2 text-sm text-neutral-400">روی هر حرف کلیک کنید — شکل بزرگ و کوچک، تلفظ و واژهٔ نمونه</p>
       </header>
 
       {/* Detail card */}
       <div className="mb-6 rounded-2xl border border-neutral-800 bg-neutral-900 p-6">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
           <div className="text-center">
             <div className="text-7xl font-bold text-white leading-none" dir="ltr">{active.upper}</div>
             <div className="mt-1 text-5xl text-neutral-400 leading-none" dir="ltr">{active.lower}</div>
@@ -91,7 +92,7 @@ export default function AlphabetPage() {
             {t.label}
           </button>
         ))}
-        <a href="/alphabet/quiz" className="mr-auto rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500">
+        <a href={appPath("/alphabet/quiz")} className="mr-auto rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500">
           آزمون الفبا
         </a>
       </div>

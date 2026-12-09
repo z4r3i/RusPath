@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { lessons, allLessons } from "@/data/lessons";
 import ExercisePlayer from "@/components/ExercisePlayer";
+import { appPath } from "@/lib/paths";
 
 export default function LessonContent() {
   const params = useSearchParams();
@@ -39,29 +39,29 @@ export default function LessonContent() {
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6">
         <div className="mb-1 text-xs font-medium text-emerald-400">{lesson.level} · درس {idx + 1}</div>
-        <h1 className="text-3xl font-bold text-white">{lesson.titleFa}</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">{lesson.titleFa}</h1>
         <div className="mt-1 text-lg text-neutral-400" dir="ltr">{lesson.title}</div>
       </header>
 
       {/* Lesson nav */}
       <div className="mb-4 flex gap-2 text-sm">
         {prevLesson ? (
-          <Link href={`/lesson?id=${prevLesson.id}`} className="rounded-lg bg-neutral-800 px-3 py-1.5 text-neutral-300 hover:bg-neutral-700">
+          <a href={appPath(`/lesson?id=${prevLesson.id}`)} className="rounded-lg bg-neutral-800 px-3 py-1.5 text-neutral-300 hover:bg-neutral-700">
             → درس قبلی
-          </Link>
+          </a>
         ) : (
           <span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-neutral-700">→ درس قبلی</span>
         )}
         {nextLesson ? (
-          <Link href={`/lesson?id=${nextLesson.id}`} className="rounded-lg bg-neutral-800 px-3 py-1.5 text-neutral-300 hover:bg-neutral-700">
+          <a href={appPath(`/lesson?id=${nextLesson.id}`)} className="rounded-lg bg-neutral-800 px-3 py-1.5 text-neutral-300 hover:bg-neutral-700">
             درس بعدی ←
-          </Link>
+          </a>
         ) : (
           <span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-neutral-700">درس بعدی ←</span>
         )}
       </div>
 
-      <nav className="mb-6 flex gap-2 border-b border-neutral-800 pb-2">
+      <nav className="mb-6 flex flex-wrap gap-2 border-b border-neutral-800 pb-2">
         {tabs.map((t) => (
           <button
             key={t.key}

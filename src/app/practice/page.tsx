@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { allLessons } from "@/data/lessons";
 import { addCards, getDueCards, reviewCard, type SRSCard } from "@/lib/srs";
+import { appPath } from "@/lib/paths";
 
 function updateStreak() {
   if (typeof window === "undefined") return;
@@ -19,23 +20,12 @@ function updateStreak() {
 }
 
 export default function PracticePage() {
-  const [cards, setCards] = useState<SRSCard[]>([]);
-  const [ready, setReady] = useState(false);
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
+  const [cards, setCards] = useState<SRSCard[]>(() => {
+    if (typeof window === "undefined") return [];
     addCards(allLessons.flatMap((l) => l.vocabulary));
-    setCards(getDueCards());
-    setReady(true);
-  }, []);
-
-  if (!ready) {
-    return (
-      <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8 text-center text-neutral-400">
-        در حال بارگذاری کارت‌ها...
-      </main>
-    );
-  }
+    return getDueCards();
+  });
+  const [current, setCurrent] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [stats, setStats] = useState({ reviewed: 0, again: 0, good: 0, easy: 0 });
 
@@ -85,10 +75,10 @@ export default function PracticePage() {
             </div>
           )}
           <div className="mt-6 flex justify-center gap-3">
-            <a href="/practice/speaking" className="rounded-xl bg-neutral-800 px-5 py-3 text-sm text-neutral-200 hover:bg-neutral-700">
+            <a href={appPath("/practice/speaking")} className="rounded-xl bg-neutral-800 px-5 py-3 text-sm text-neutral-200 hover:bg-neutral-700">
               تمرین تلفظ
             </a>
-            <a href="/lesson" className="rounded-xl bg-neutral-800 px-5 py-3 text-sm text-neutral-200 hover:bg-neutral-700">
+            <a href={appPath("/lesson")} className="rounded-xl bg-neutral-800 px-5 py-3 text-sm text-neutral-200 hover:bg-neutral-700">
               بازگشت به درس
             </a>
             <button onClick={restart} className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500">
@@ -107,7 +97,7 @@ export default function PracticePage() {
     <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
       <header className="mb-6">
         <div className="mb-1 text-xs font-medium text-emerald-400">مرور فلش‌کارت · SRS</div>
-        <h1 className="text-2xl font-bold text-white">تمرین واژگان</h1>
+        <h1 className="text-xl font-bold text-white sm:text-2xl">تمرین واژگان</h1>
       </header>
 
       {/* Progress bar */}
@@ -124,7 +114,7 @@ export default function PracticePage() {
       {/* Card */}
       <div className="mb-6 rounded-2xl border border-neutral-800 bg-gradient-to-b from-neutral-900 to-neutral-900/50 p-8 text-center shadow-xl">
         <div className="mb-2 text-xs text-neutral-500" dir="ltr">{card.ipa}</div>
-        <div className="mb-4 text-4xl font-bold text-white" dir="ltr">{card.ru}</div>
+        <div className="mb-4 text-3xl font-bold text-white sm:text-4xl" dir="ltr">{card.ru}</div>
 
         {revealed ? (
           <div className="border-t border-neutral-800 pt-4">
@@ -166,7 +156,7 @@ export default function PracticePage() {
       )}
 
       <div className="mt-6 text-center">
-        <a href="/lesson" className="text-sm text-neutral-500 hover:text-neutral-300">بازگشت به درس</a>
+        <a href={appPath("/lesson")} className="text-sm text-neutral-500 hover:text-neutral-300">بازگشت به درس</a>
       </div>
     </main>
   );

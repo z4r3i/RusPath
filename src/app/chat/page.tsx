@@ -68,7 +68,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main dir="rtl" className="mx-auto flex max-w-2xl flex-col px-4" style={{ height: "calc(100vh - 64px)" }}>
+    <main dir="rtl" className="mx-auto flex max-w-2xl flex-col px-4" style={{ height: "calc(100dvh - 64px)" }}>
       <header className="flex items-center justify-between py-4">
         <div>
           <div className="text-xs font-medium text-emerald-400">شبیه‌ساز مکالمه</div>
@@ -103,7 +103,7 @@ export default function ChatPage() {
         <div ref={endRef} />
       </div>
 
-      <div className="flex gap-2 border-t border-neutral-800 py-3">
+      <div className="flex flex-wrap gap-2 border-t border-neutral-800 py-3">
         <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="به روسی بنویسید..." dir="ltr" className="flex-1 rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-left text-white focus:border-emerald-500 focus:outline-none" />
         <button onClick={send} disabled={loading || !input.trim()} className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">ارسال</button>
       </div>

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useRef, useMemo } from "react";
-import Link from "next/link";
 import { allLessons } from "@/data/lessons";
+import { appPath } from "@/lib/paths";
 
 interface SRWindow extends Window {
   webkitSpeechRecognition?: unknown;
@@ -75,7 +75,7 @@ export default function SpeakingPage() {
     <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
       <header className="mb-6">
         <div className="mb-1 text-xs font-medium text-emerald-400">تشخیص گفتار</div>
-        <h1 className="text-3xl font-bold text-white">تمرین تلفظ</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">تمرین تلفظ</h1>
         <p className="mt-2 text-sm text-neutral-400">جمله را بلند بخوانید — سیستم تلفظ شما را ارزیابی می‌کند</p>
       </header>
 
@@ -104,7 +104,7 @@ export default function SpeakingPage() {
         <div className="mb-2 text-2xl font-bold text-white" dir="ltr">{current.ru}</div>
         <div className="mb-6 text-neutral-400">{current.fa}</div>
         <button onClick={() => speakModel(current.ru)} className="mb-6 rounded-lg bg-neutral-800 px-4 py-2 text-sm text-neutral-300 hover:bg-neutral-700">🔊 شنیدن نمونه</button>
-        <div className="flex justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           {!listening ? (
             <button onClick={startListening} disabled={!supported} className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">🎤 شروع ضبط</button>
           ) : (
@@ -127,7 +127,7 @@ export default function SpeakingPage() {
           )}
         </div>
       )}
-      <div className="mt-6 text-center"><Link href="/practice" className="text-sm text-neutral-500 hover:text-neutral-300">بازگشت به تمرین</Link></div>
+      <div className="mt-6 text-center"><a href={appPath("/practice")} className="text-sm text-neutral-500 hover:text-neutral-300">بازگشت به تمرین</a></div>
     </main>
   );
 }

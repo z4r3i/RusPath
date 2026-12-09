@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { appPath, BASE_PATH } from "@/lib/paths";
 
 const NAV_ITEMS = [
   { href: "/alphabet", label: "الفبا" },
@@ -18,23 +18,26 @@ const NAV_ITEMS = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const currentPath = pathname?.startsWith(BASE_PATH)
+    ? pathname.slice(BASE_PATH.length) || "/"
+    : pathname;
 
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-800 bg-neutral-950/95 backdrop-blur">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2">
+        <a href={appPath("/")} className="flex items-center gap-2">
           <span className="text-lg font-bold text-emerald-400">RusPath</span>
           <span className="text-sm text-neutral-500">روسی</span>
-        </Link>
+        </a>
 
         {/* Desktop nav */}
-        <nav className="hidden gap-1 sm:flex">
+        <nav className="hidden gap-1 sm:flex flex-wrap">
           {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(item.href + "/");
+            const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
             return (
-              <Link
+              <a
                 key={item.href}
-                href={item.href}
+                href={appPath(item.href)}
                 className={`rounded-lg px-3 py-2 text-sm transition ${
                   active
                     ? "bg-emerald-600/20 text-emerald-300"
@@ -42,7 +45,7 @@ export default function SiteHeader() {
                 }`}
               >
                 {item.label}
-              </Link>
+              </a>
             );
           })}
         </nav>
@@ -61,20 +64,20 @@ export default function SiteHeader() {
 
       {/* Mobile nav */}
       {open && (
-        <nav className="border-t border-neutral-800 px-4 py-2 sm:hidden">
+        <nav className="border-t border-neutral-800 px-4 py-2 sm:hidden grid grid-cols-2 gap-2">
           {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(item.href + "/");
+            const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
             return (
-              <Link
+              <a
                 key={item.href}
-                href={item.href}
+                href={appPath(item.href)}
                 onClick={() => setOpen(false)}
-                className={`block rounded-lg px-3 py-2 text-sm ${
+                className={`rounded-lg px-3 py-2 text-sm text-center ${
                   active ? "bg-emerald-600/20 text-emerald-300" : "text-neutral-400 hover:bg-neutral-800"
                 }`}
               >
                 {item.label}
-              </Link>
+              </a>
             );
           })}
         </nav>

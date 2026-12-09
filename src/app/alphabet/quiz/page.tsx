@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
 import { alphabet, type Letter } from "@/lib/alphabet";
+import { appPath } from "@/lib/paths";
 
 type Phase = "intro" | "running" | "done";
 
@@ -65,7 +65,7 @@ export default function AlphabetQuizPage() {
       <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-center">
           <div className="mb-2 text-xs font-medium text-emerald-400">آزمون الفبا</div>
-          <h1 className="mb-3 text-3xl font-bold text-white">آزمون الفبای روسی</h1>
+          <h1 className="mb-3 text-2xl font-bold text-white sm:text-3xl">آزمون الفبای روسی</h1>
           <p className="mb-6 text-neutral-400">۱۰ سؤال — حرف درست را از میان چهار گزینه انتخاب کنید</p>
           <div className="mb-6 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-neutral-800 p-3"><div className="text-2xl font-bold text-white">۱۰</div><div className="text-xs text-neutral-400">سؤال</div></div>
@@ -85,12 +85,12 @@ export default function AlphabetQuizPage() {
       <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-center">
           <div className="mb-3 text-5xl">{passed ? "🎉" : "📚"}</div>
-          <h1 className="mb-1 text-3xl font-bold text-white">{passed ? "عالی بود!" : "نیاز به تمرین بیشتر"}</h1>
+          <h1 className="mb-1 text-2xl font-bold text-white sm:text-3xl">{passed ? "عالی بود!" : "نیاز به تمرین بیشتر"}</h1>
           <div className="mb-1 text-4xl font-bold" style={{ color: passed ? "#34d399" : "#fbbf24" }}>{percent}%</div>
           <div className="mb-6 text-neutral-400">{score} از {questions.length} درست</div>
           <div className="flex justify-center gap-3">
             <button onClick={() => { setScore(0); setPhase("running"); setI(0); setSel(null); setChecked(false); }} className="rounded-xl bg-neutral-800 px-5 py-3 text-sm text-neutral-200 hover:bg-neutral-700">آزمون دوباره</button>
-            <Link href="/alphabet" className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500">بازگشت به الفبا</Link>
+            <a href={appPath("/alphabet")} className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500">بازگشت به الفبا</a>
           </div>
         </div>
       </main>

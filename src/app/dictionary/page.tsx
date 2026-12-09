@@ -6,6 +6,34 @@ import { allLessons } from "@/data/lessons";
 export default function DictionaryPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
+  const [favorites, setFavorites] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set<string>();
+    const stored = localStorage.getItem("ruspath-favorites");
+    if (stored) {
+      try {
+        return new Set(JSON.parse(stored) as string[]);
+      } catch {
+        return new Set();
+      }
+    }
+    return new Set();
+  });
+  const [dayOfYear] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    const now = new Date();
+    const startOfYear = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now.getTime() - startOfYear.getTime()) / 86400000);
+  });
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      localStorage.setItem("ruspath-favorites", JSON.stringify(Array.from(next)));
+      return next;
+    });
+  };
 
   const allWords = useMemo(() => {
     const lines = allLessons.flatMap((l) => l.dialogue.lines);
@@ -17,12 +45,18 @@ export default function DictionaryPage() {
 
   const categories = useMemo(() => {
     const cats = new Set(allWords.map((w) => w.category));
-    return ["all", ...Array.from(cats)];
+    return ["all", "favorites", ...Array.from(cats)];
   }, [allWords]);
 
   const filtered = useMemo(() => {
     let result = allWords;
-    if (category !== "all") result = result.filter((w) => w.category === category);
+    if (category !== "all") {
+      if (category === "favorites") {
+        result = result.filter((w) => favorites.has(w.id));
+      } else {
+        result = result.filter((w) => w.category === category);
+      }
+    }
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       result = result.filter(
@@ -30,7 +64,12 @@ export default function DictionaryPage() {
       );
     }
     return result;
-  }, [allWords, query, category]);
+  }, [allWords, query, category, favorites]);
+
+  const wordOfDay = useMemo(() => {
+    const idx = dayOfYear % allWords.length;
+    return allWords[idx];
+  }, [allWords, dayOfYear]);
 
   const speak = (text: string) => {
     const u = new SpeechSynthesisUtterance(text);
@@ -42,7 +81,7 @@ export default function DictionaryPage() {
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
       <header className="mb-6">
         <div className="mb-1 text-xs font-medium text-emerald-400">مرجع واژگان</div>
-        <h1 className="text-3xl font-bold text-white">واژه‌نامه</h1>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">واژه‌نامه</h1>
         <p className="mt-2 text-sm text-neutral-400">جستجو در {allWords.length} واژه — کلیک روی کلمه برای تلفظ</p>
       </header>
 
@@ -92,7 +131,7 @@ export default function DictionaryPage() {
                 <div className="text-lg font-medium text-white">{word.ru}</div>
                 <div className="text-xs text-neutral-500">{word.ipa}</div>
               </div>
-              <div className="text-right">
+              <div className="text-right sm:text-left">
                 <div className="text-neutral-200">{word.fa}</div>
                 <div className="mt-0.5 text-xs text-neutral-600">{word.category}</div>
                 {word.example && (

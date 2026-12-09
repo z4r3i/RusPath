@@ -1,0 +1,108 @@
+﻿node.exe : npm notice run russian-app@0.1.0 lint
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\so beat\AppData\Roamin ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run russian-app@0.1.0 lint:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run eslint
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\add-all-lessons.js
+  1:7   warning  'fs' is assigned a value but never used          @typescript-eslint/no-unused-vars
+  1:12  error    A `require()` style import is forbidden          @typescript-eslint/no-require-imports
+  4:7   warning  'newLessons' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\alphabet\quiz\page.tsx
+  26:26  error    Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\alphabet\quiz\page.tsx:26:26
+  24 |   const questions = useMemo<Q[]>(() => {
+  25 |     return shuffle(alphabet).slice(0, 10).map((letter) => {
+> 26 |       const promptType = Math.random() < 0.5 ? "sound" : "letter";
+     |                          ^^^^^^^^^^^^^ Cannot call impure function
+  27 |       const distractorPool = alphabet.filter((l) => l.order !== letter.order);
+  28 |       const distractors = shuffle(distractorPool).slice(0, 3);
+  29 |       const correct = promptType === "sound" ? letter.lower : letter.fa;  react-hooks/purity
+  35:6   warning  React Hook useMemo has an unnecessary dependency: 'phase'. Either exclude it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 react-hooks/exhaustive-deps
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\chat\page.tsx
+  22:5  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\chat\page.tsx:22:5
+  20 |
+  21 |   useEffect(() => {
+> 22 |     setBaseUrl(localStorage.getItem("ruspath-chat-url") || "");
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  23 |     setApiKey(localStorage.getItem("ruspath-chat-key") || "");
+  24 |     setModel(localStorage.getItem("ruspath-chat-model") || "");
+  25 |     setMessages([{ role: "assistant", content: GREETING }]);  react-hooks/set-state-in-effect
+  27:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\dashboard\page.tsx
+  37:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\dashboard\page.tsx:37:5
+  35 |
+  36 |     const totalWords = allLessons.reduce((n, l) => n + l.vocabulary.length, 0);
+> 37 |     setStats({ totalWords, learned, due, streak });
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  38 |     setLoading(false);
+  39 |   }, []);
+  40 |  react-hooks/set-state-in-effect
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\layout.tsx
+   2:8  warning  'Link' is defined but never used                                                                                                                                 @typescript-eslint/no-unused-vars
+  18:9  warning  Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\practice\page.tsx
+  16:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\practice\page.tsx:16:5
+  14 |   useEffect(() => {
+  15 |     addCards(allLessons.flatMap((l) => l.vocabulary));
+> 16 |     setCards(getDueCards());
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  17 |     setInitialized(true);
+  18 |   }, []);
+  19 |  react-hooks/set-state-in-effect
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\tests\page.tsx
+  23:28  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\app\tests\page.tsx:23:28
+  21 |     });
+  22 |     for (let i = pool.length - 1; i > 0; i--) {
+> 23 |       const j = Math.floor(Math.random() * (i + 1));
+     |                            ^^^^^^^^^^^^^ Cannot call impure function
+  24 |       [pool[i], pool[j]] = [pool[j], pool[i]];
+  25 |     }
+  26 |     return pool.slice(0, 10);  react-hooks/purity
+
+C:\Users\so beat\Documents\Qoder\2026-11-11\8e86eac0\russian-app\src\components\ExercisePlayer.tsx
+  18:10  warning  'leftPick' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 13 problems (6 errors, 7 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+

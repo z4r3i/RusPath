@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { lessonMeta } from "@/data/lessons";
+import { appPath } from "@/lib/paths";
 
 const LEVELS = [
   { level: "A1", titleFa: "مبتدی", desc: "الفبا، سلام و احوالپرسی، اعداد، خانواده، حالت‌های پایه", color: "emerald" },
@@ -45,16 +45,16 @@ export default function LearnPage() {
               {lessons.length > 0 ? (
                 <div className="space-y-2">
                   {lessons.map((les, i) => (
-                    <Link
+                    <a
                       key={les.id}
-                      href={`/lesson?id=${les.id}`}
+                      href={appPath(`/lesson?id=${les.id}`)}
                       className="flex items-center justify-between rounded-xl bg-neutral-900/60 px-4 py-3 text-sm text-white transition hover:bg-neutral-800"
                     >
                       <span>
                         <span className="text-neutral-500 ml-1">{i + 1}.</span> {les.titleFa}
                       </span>
                       <span className="text-xs text-neutral-500" dir="ltr">{les.title}</span>
-                    </Link>
+                    </a>
                   ))}
                 </div>
               ) : (

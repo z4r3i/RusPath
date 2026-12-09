@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
 import { allLessons } from "@/data/lessons";
 import type { Exercise } from "@/lib/types";
+import { appPath } from "@/lib/paths";
 
 function rng(seed: string): () => number {
   let s = 7;
@@ -73,7 +73,7 @@ export default function TestsPage() {
       <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-center">
           <div className="mb-2 text-xs font-medium text-emerald-400">ارزیابی</div>
-          <h1 className="mb-3 text-3xl font-bold text-white">آزمون سطح {level}</h1>
+          <h1 className="mb-3 text-2xl font-bold text-white sm:text-3xl">آزمون سطح {level}</h1>
           <p className="mb-6 text-neutral-400">{questions.length} سؤال از واژگان و دستور درس‌های {level} — نتیجه در پایان نشان داده می‌شود</p>
           <div className="mb-6 flex flex-wrap justify-center gap-2">
             {LEVELS.map((lv) => (
@@ -105,7 +105,7 @@ export default function TestsPage() {
       <main dir="rtl" className="mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8 text-center">
           <div className="mb-3 text-5xl">{passed ? "🎉" : "📚"}</div>
-          <h1 className="mb-1 text-3xl font-bold text-white">{passed ? "قبول شدید!" : "نیاز به تمرین بیشتر"}</h1>
+          <h1 className="mb-1 text-2xl font-bold text-white sm:text-3xl">{passed ? "قبول شدید!" : "نیاز به تمرین بیشتر"}</h1>
           <div className="mb-1 text-4xl font-bold" style={{ color: passed ? "#34d399" : "#fbbf24" }}>{percent}%</div>
           <div className="mb-6 text-neutral-400">{score} از {questions.length} درست</div>
           <div className="mb-6 space-y-2 text-right">
@@ -121,7 +121,7 @@ export default function TestsPage() {
           </div>
           <div className="flex justify-center gap-3">
             <button onClick={start} className="rounded-xl bg-neutral-800 px-5 py-3 text-sm text-neutral-200 hover:bg-neutral-700">آزمون دوباره</button>
-            <Link href="/learn" className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500">ادامه یادگیری</Link>
+            <a href={appPath("/learn")} className="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500">ادامه یادگیری</a>
           </div>
         </div>
       </main>
