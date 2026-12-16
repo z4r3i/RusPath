@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { LanguageProvider } from "@/lib/i18n";
 import localFont from "next/font/local";
@@ -34,6 +35,7 @@ export default function RootLayout({
         <LanguageProvider>
           <SiteHeader />
           {children}
+          <SiteFooter />
         </LanguageProvider>
       </body>
     </html>

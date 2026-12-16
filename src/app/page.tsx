@@ -175,9 +175,6 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="mt-16 border-t border-white/5 pt-6 text-center text-xs text-neutral-600">
-        RusPath · {tf("یادگیری زبان روسی بر پایه چارچوب CEFR", "Learn Russian with the CEFR framework")}
-      </footer>
     </main>
   );
 }
