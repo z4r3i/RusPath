@@ -1,99 +1,104 @@
 # RusPath
 
-آموزش زبان روسی بر اساس چارچوب **CEFR** — از مبتدی (A1) تا تسلط کامل (C2) — برای فارسی‌زبانان.
+Learn Russian with the **CEFR** framework — from beginner (A1) to mastery (C2) — for English speakers, with Persian as a secondary language.
 
+> **Bilingual (English / فارسی):** English is the primary language. Use the language button in the header to switch the interface and content between English and Persian. The selection is saved in `localStorage` under `ruspath-lang`. If no preference is saved, English is used by default. English translations of the Persian source content live in `src/data/translations.ts`; the language logic lives in `src/lib/i18n.tsx`.
 
-RusPath یک web app آموزشی است که ۹۶ درس در شش سطح CEFR (A1، A2، B1، B2، C1، C2) را covers می‌کند. واژگان، دستور زبان، دیالوگ و تمرین‌های auto-generated است. تمرین‌ها، آزمون‌ها، flashcard‌های SRS، تشخیص گفتار، واژه‌نامه، کتابخانه دیالوگ، گفتگو با معلم AI، الفبا و آزمون الفبا، و dashboard پیشرفت — all در app موجودند.
+RusPath is a learning web app covering 96 lessons across six CEFR levels (A1, A2, B1, B2, C1, C2). Vocabulary, grammar, dialogues, and auto-generated exercises are included. Exercises, tests, SRS flashcards, speech recognition, dictionary, dialogue library, AI tutor chat, alphabet + alphabet quiz, and a progress dashboard are all built in.
 
 ## Stack
 
-- **Next.js 16.5.0** — این version با **Cache Components** و **Instant Navigation** است؛ APIs و conventions با Next.js standard متفاوتند. قبل از writing code، guide در `node_modules/next/dist/docs/` را read کنید.
+- **Next.js 16.5.0** — uses **Cache Components** and **Instant Navigation**; APIs and conventions differ from standard Next.js. Read the guide in `node_modules/next/dist/docs/` before writing code.
 - **React 19.3.1**
-- **Tailwind CSS 4.3.3** (via `@tailwindcss/turbopack`) — styling با `@import "tailwindcss"` و `@theme inline` در `src/app/globals.css`
+- **Tailwind CSS 4.3.3** (via `@tailwindcss/turbopack`) — styling with `@import "tailwindcss"` and `@theme inline` in `src/app/globals.css`
 - **TypeScript 5**
-- فونت **Vazirmatn** (Google Fonts) برای Persian text
+- **Vazirmatn** font (Google Fonts) for Persian text
 
 ## Structure
 
 ```
 src/
 ├── app/          # routes (page.tsx per route)
-│   ├── page.tsx              # home با links
-│   ├── onboarding/page.tsx   # ۳-step questionnaire → مسیر personalized
-│   ├── learn/page.tsx        # نقشه CEFR levels
-│   ├── lesson/page.tsx       # wrapper با Suspense
-│   ├── lesson/LessonContent.tsx  # منطق درس (useSearchParams داخل)
+│   ├── page.tsx              # home with links
+│   ├── onboarding/page.tsx   # 4-step questionnaire → personalized path
+│   ├── learn/page.tsx        # CEFR level map
+│   ├── lesson/page.tsx       # wrapper with Suspense
+│   ├── lesson/LessonContent.tsx  # lesson logic (useSearchParams inside)
 │   ├── practice/page.tsx     # SRS flashcards
-│   ├── practice/speaking/page.tsx  # تشخیص گفتار
-│   ├── tests/page.tsx        # آزمون per-level
-│   ├── dictionary/page.tsx   # واژه‌نامه با example‌ها
-│   ├── library/page.tsx      # کتابخانه دیالوگ‌ها
-│   ├── chat/page.tsx         # گفتگو با آننا (AI tutor)
-│   ├── dashboard/page.tsx    # پیشرفت (useEffect-based)
-│   ├── alphabet/page.tsx     # ۳۳ حرف الفبا
-│   └── alphabet/quiz/page.tsx  # آزمون الفبا
+│   ├── practice/speaking/page.tsx  # speech recognition
+│   ├── tests/page.tsx        # per-level tests
+│   ├── dictionary/page.tsx   # dictionary with examples
+│   ├── library/page.tsx      # dialogue library
+│   ├── chat/page.tsx         # chat with Anna (AI tutor)
+│   ├── dashboard/page.tsx    # progress (useEffect-based)
+│   ├── alphabet/page.tsx     # 33 letters
+│   └── alphabet/quiz/page.tsx  # alphabet quiz
 ├── components/
-│   ├── ExercisePlayer.tsx    # player برای ۵ نوع تمرین
-│   └── SiteHeader.tsx        # nav sticky
+│   ├── ExercisePlayer.tsx    # player for 5 exercise types
+│   └── SiteHeader.tsx        # sticky nav + language switcher
 ├── data/
-│   ├── lessons.ts            # ۹۵ seed + lesson1 → ۹۶ درس
-│   └── lesson1.ts            # درس اول (A1)
+│   ├── lessons.ts            # 95 seeds + lesson1 → 96 lessons
+│   ├── lesson1.ts            # first lesson (A1)
+│   └── translations.ts       # fa → en content translations
 └── lib/
     ├── types.ts              # Lesson, Vocabulary, GrammarRule, Dialogue, Exercise
-    ├── lessonBuilder.ts      # auto-generation تمرین‌ها از seed
-    ├── alphabet.ts           # ۳۳ حرف با example‌ها
-    └── srs.ts               # flashcard SRS با localStorage
+    ├── i18n.tsx              # LanguageProvider, useLanguage (en default, fa secondary)
+    ├── lessonBuilder.ts      # auto-generation of exercises from seeds (bilingual)
+    ├── alphabet.ts           # 33 letters with fa/en sounds and examples
+    └── srs.ts                # flashcard SRS with localStorage
 ```
 
 ## Data & Content
 
-- **۹۶ درس** — ۱۶ درس در هر سطح (A1 تا C2)
-- **۱٬۴۷۲ واژه** — each با `ru`, `fa`, `ipa`, `category`
-- **~۱۹ تمرین per lesson** — auto-generated توسط `lessonBuilder` از:
-  - واژگان (۱۶ word → multiple-choice, fill-blank, listening, reverse)
-  - دیالوگ (word-order، comprehension fill-blank با `context`)
-  - grammar examples (word-order از例句)
-  - match sets (۲ set از واژگان)
-- **۷۳۶ جمله دیالوگ** در ۹۶ درس
-- **۹۵ قاعده دستور زبان** (۸۰ دارای `table`)
-- **۳۳ حرف الفبای روسی** + آزمون (۱۰ سؤال، sound/letter types)
-- **۵ نوع تمرین:** multiple-choice، fill-blank، word-order، match، dictation
-- فیلد `context` در `Exercise` برای نمایش جملهٔ دیالوگ با جای خالی
+- **96 lessons** — 16 lessons per level (A1 to C2)
+- **1,472 words** — each with `ru`, `fa`, `ipa`, `category` plus English translation via `translations.ts`
+- **~19 exercises per lesson** — auto-generated by `lessonBuilder` from:
+  - vocabulary (16 words → multiple-choice, fill-blank, listening, reverse)
+  - dialogue (word-order, comprehension fill-blank with `context`)
+  - grammar examples (word-order from example sentences)
+  - match sets (2 sets from vocabulary)
+- **736 dialogue lines** across 96 lessons
+- **95 grammar rules** (80 with `table`)
+- **33 Russian alphabet letters** + quiz (10 questions, sound/letter types)
+- **5 exercise types:** multiple-choice, fill-blank, word-order, match, dictation
+- `context` field on `Exercise` to show a dialogue sentence with a blank
+- All exercises include both `fa` and `en` prompts/options/pairs
 
 ## Sections (routes)
 
 | Route | Description |
 |---|---|
-| `/` | home با links به بخش‌ها |
-| `/onboarding` | ۳ سؤال (goal، time، level) → level را به CEFR map می‌کند، `ruspath-level` persist می‌کند، و مستقیماً به first lesson راس level می‌رود |
-| `/learn` | نقشه ۆ levels با ۱۶ درس each |
-| `/lesson?id=...` | ۴ tab (واژگان، دستور، دیالوگ، تمرین)؛ `useSearchParams` داخل Suspense (LessonContent child) تا prerender ناشکند |
-| `/practice` | SRS flashcards با `localStorage`؛ rating buttons (تکرار/س hard/خوب/آ easy)؛ streak tracking (`ruspath-streak` + `ruspath-streak-date`) |
-| `/practice/speaking` | speech recognition scoring (Web Speech API)؛ فیلتر سطح (A1–C2 + all) |
-| `/tests` | per-level selector، ۲۰ سؤال، برچسب‌های dynamic، lesson count dynamic |
-| `/dictionary` | search + category filter + **example sentence از دیالوگ‌ها** per word |
-| `/library` | all دیالوگ‌ها با TTS، translation toggle، پخش کل دیالوگ |
-| `/chat` | AI tutor آننا — OpenAI-compatible endpoint (LM Studio یا hyperapi)؛ **level-aware prompt** (`ruspath-level` را read می‌کند)؛ TTS |
-| `/dashboard` | stats (words learned، due، streak، total)؛ `Date. Now()` داخل useEffect (نه useState initializer) تا prerender ناشکند |
-| `/alphabet` | ۳۳ حرف با name، upper/lower، example، audio |
-| `/alphabet/quiz` | ۱۰ سؤال (sound یا letter)، shuffle deterministic با seed |
+| `/` | home with links to sections |
+| `/onboarding` | 4 questions (goal, time, level, content) → maps level to CEFR, persists `ruspath-level`, and goes straight to the first lesson of that level |
+| `/learn` | map of CEFR levels with 16 lessons each |
+| `/lesson?id=...` | 4 tabs (vocabulary, grammar, dialogue, practice); `useSearchParams` inside Suspense (LessonContent child) to avoid prerender issues |
+| `/practice` | SRS flashcards with `localStorage`; rating buttons (Again/Hard/Good/Easy); streak tracking (`ruspath-streak` + `ruspath-streak-date`) |
+| `/practice/speaking` | speech recognition scoring (Web Speech API); level filter (A1–C2 + all) |
+| `/tests` | per-level selector, 20 questions, dynamic labels, dynamic lesson count |
+| `/dictionary` | search + category filter + example sentence from dialogues per word |
+| `/library` | all dialogues with TTS, translation toggle, play whole dialogue |
+| `/chat` | AI tutor Anna — OpenAI-compatible endpoint (LM Studio or hyperapi); level-aware prompt (reads `ruspath-level`); TTS |
+| `/dashboard` | stats (words learned, due, streak, total); `Date.now()` inside `useEffect` to keep prerender safe |
+| `/alphabet` | 33 letters with name, upper/lower, example, audio |
+| `/alphabet/quiz` | 10 questions (sound or letter), deterministic shuffle with seed |
 
 ## localStorage keys
 
 | Key | Content |
 |---|---|
-| `ruspath-srs-cards` | SRS cards JSON (vocabId، ru، fa، ipa، ease، interval، repetitions، dueAt) |
+| `ruspath-lang` | active language: `en` (default) or `fa` |
+| `ruspath-srs-cards` | SRS cards JSON (vocabId, ru, fa, ipa, ease, interval, repetitions, dueAt) |
 | `ruspath-streak` | number (streak count) |
 | `ruspath-streak-date` | YYYY-MM-DD (last active day) |
-| `ruspath-onboarding` | JSON (goal، time، level) |
-| `ruspath-level` | CEFR level string (A1–C2) — توسط onboarding set می‌شود، learn/tests/chat/speaking استفاده می‌کنند |
-| `ruspath-chat-url`، `ruspath-chat-key`، `ruspath-chat-model` | chat endpoint config |
+| `ruspath-onboarding` | JSON (goal, time, level, content) |
+| `ruspath-level` | CEFR level string (A1–C2) — set by onboarding; used by learn/tests/chat/speaking |
+| `ruspath-chat-url`, `ruspath-chat-key`, `ruspath-chat-model` | chat endpoint config |
 
 ## Audio & Speech
 
-- **TTS:** `SpeechSynthesisUtterance` با `lang: "ru-RU"` (browser built-in) — در واژگان، دیالوگ‌ها، grammar examples، chat، speaking
-- **Speech recognition:** Web Speech API (`webkitSpeechRecognition` / `SpeechRecognition`) برای تمرین تلفظ — only Chrome/Edge supported
-- **No real audio files:** `Dialogue.audio` field تعریف شده ولی استفاده نمی‌شود؛ all audio via browser TTS
+- **TTS:** `SpeechSynthesisUtterance` with `lang: "ru-RU"` (browser built-in) — in vocabulary, dialogues, grammar examples, chat, speaking
+- **Speech recognition:** Web Speech API (`webkitSpeechRecognition` / `SpeechRecognition`) for pronunciation practice — Chrome/Edge only
+- **No real audio files:** `Dialogue.audio` field is defined but unused; all audio goes through browser TTS
 
 ## Running
 
@@ -106,20 +111,27 @@ npm run lint   # eslint
 
 ## Important notes (modified Next.js)
 
-- این project از **Next.js 16.5.0** با **Cache Components / Instant Navigation** استفاده می‌کند — APIs، conventions، و file structure با training data standard متفاوتند. `AGENTS.md` توسط `next dev` auto-generated می‌شود؛ committing آن with work keeps tree clean.
-- `export const instant` route config **cannot be used in Client Components** — throw error می‌کند.
+- This project uses **Next.js 16.5.0** with **Cache Components / Instant Navigation** — APIs, conventions, and file structure differ from standard training data. `AGENTS.md` is auto-generated by `next dev`; committing it with your work keeps the tree clean.
+- `export const instant` route config **cannot be used in Client Components** — it throws an error.
 - **Dynamic client hooks block prerender:**
-  - `useSearchParams` → wrap در `<Suspense>` (hook را into child component منتقل کنید؛ fallback prerender می‌شود، value runtime stream می‌شود)
-  - `Date. Now()` → move into `useEffect` (نه useState initializer) — otherwise `blocking-prerender-current-time-client` error
-- build output: **۱۶ routes statically prerendered** (○ Static)؛ dynamic parts (hook values، cards، stats) runtime via Suspense/useEffect stream می‌شوند.
+  - `useSearchParams` → wrap in `<Suspense>` (move the hook into a child component; the fallback is prerendered, the value is streamed at runtime)
+  - `Date.now()` → move into `useEffect` (not a `useState` initializer) — otherwise you get a `blocking-prerender-current-time-client` error
+- Build output: **16 statically prerendered routes** (○ Static); dynamic parts (hook values, cards, stats) stream at runtime via Suspense/useEffect.
 
 ## Content expansion history
 
-- A1: ۱۶ درس + الفبا module (۳۳ حرف)
-- A2، B1، B2، C1، C2: each ۱۶ درس با grammar tables، ۱۶ واژه، ۸-line دیالوگ، ~۱۹ exercise
-- `lessonBuilder` engine: auto-generate تمرین‌ها از seed (vocabulary + grammar + dialogue)
-- exercises expanded به ~۱۹ per lesson (grammar word-order + dialogue comprehension added)
-- tests per-level + ۲۰ questions
-- dictionary example sentences از دیالوگ‌ها
-- speaking level filter
-- streak tracking + onboarding personalized path
+- A1: 16 lessons + alphabet module (33 letters)
+- A2, B1, B2, C1, C2: 16 lessons each with grammar tables, 16 words, 8-line dialogues, ~19 exercises
+- `lessonBuilder` engine: auto-generates exercises from seeds (vocabulary + grammar + dialogue)
+- Exercises expanded to ~19 per lesson (grammar word-order + dialogue comprehension added)
+- Tests per level + 20 questions
+- Dictionary example sentences from dialogues
+- Speaking level filter
+- Streak tracking + onboarding personalized path
+- Bilingual English/Persian support with English as the primary language
+
+---
+
+## فارسی (خلاصه)
+
+RusPath یک وب‌اپ آموزش زبان روسی بر اساس چارچوب CEFR (از A1 تا C2) است. زبان اصلی رابط و آموزش **انگلیسی** است و فارسی به‌عنوان زبان دوم پشتیبانی می‌شود. با دکمهٔ زبان در هدر می‌توانید بین انگلیسی و فارسی جابه‌جا شوید؛ انتخاب شما در `localStorage` با کلید `ruspath-lang` ذخیره می‌شود. در صورت نبود انتخاب قبلی، زبان پیش‌فرض انگلیسی است. ترجمه‌های انگلیسی در `src/data/translations.ts` و منطق زبان در `src/lib/i18n.tsx` قرار دارند.

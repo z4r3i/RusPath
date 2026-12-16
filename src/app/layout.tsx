@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
+import { LanguageProvider } from "@/lib/i18n";
 import localFont from "next/font/local";
 
 const vazirmatn = localFont({
@@ -14,8 +15,8 @@ const vazirmatn = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "RusPath — آموزش زبان روسی",
-  description: "یادگیری زبان روسی از صفر تا C2 بر اساس CEFR",
+  title: "RusPath — Learn Russian",
+  description: "Learn Russian from zero to C2 with the CEFR framework — bilingual English/Persian",
 };
 
 export const viewport: Metadata["viewport"] = {
@@ -27,11 +28,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl" className={`dark ${vazirmatn.variable}`}>
+    <html lang="en" dir="ltr" className={`dark ${vazirmatn.variable}`}>
       <head />
       <body className="bg-neutral-950 text-white antialiased font-sans">
-        <SiteHeader />
-        {children}
+        <LanguageProvider>
+          <SiteHeader />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -33,12 +33,16 @@ export interface Exercise {
   type: ExerciseType;
   prompt: string;
   promptFa?: string;
+  promptEn?: string;
   options?: string[];
+  optionsEn?: string[];
   answer: string;
+  answerEn?: string;
   audioText?: string;
-  pairs?: { left: string; right: string }[];
+  pairs?: { left: string; right: string; rightEn?: string }[];
   words?: string[];
   hint?: string;
+  hintEn?: string;
   context?: string;
 }
 

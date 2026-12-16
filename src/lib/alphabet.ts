@@ -7,8 +7,9 @@ export interface Letter {
   name: string;
   ipa: string;
   fa: string;
+  en: string;
   type: LetterType;
-  example: { ru: string; fa: string };
+  example: { ru: string; fa: string; en: string };
 }
 
 export const alphabet: Letter[] = [
@@ -19,10 +20,12 @@ export const alphabet: Letter[] = [
     "name": "а",
     "ipa": "[a]",
     "fa": "آ",
+    "en": "a",
     "type": "vowel",
     "example": {
       "ru": "автобус",
-      "fa": "اتوبوس"
+      "fa": "اتوبوس",
+      "en": "bus"
     }
   },
   {
@@ -32,10 +35,12 @@ export const alphabet: Letter[] = [
     "name": "бэ",
     "ipa": "[b]",
     "fa": "ب",
+    "en": "b",
     "type": "consonant",
     "example": {
       "ru": "брат",
-      "fa": "برادر"
+      "fa": "برادر",
+      "en": "brother"
     }
   },
   {
@@ -45,10 +50,12 @@ export const alphabet: Letter[] = [
     "name": "вэ",
     "ipa": "[v]",
     "fa": "و",
+    "en": "v",
     "type": "consonant",
     "example": {
       "ru": "вода",
-      "fa": "آب"
+      "fa": "آب",
+      "en": "water"
     }
   },
   {
@@ -58,10 +65,12 @@ export const alphabet: Letter[] = [
     "name": "гэ",
     "ipa": "[ɡ]",
     "fa": "گ",
+    "en": "g",
     "type": "consonant",
     "example": {
       "ru": "голова",
-      "fa": "سر"
+      "fa": "سر",
+      "en": "head"
     }
   },
   {
@@ -71,10 +80,12 @@ export const alphabet: Letter[] = [
     "name": "дэ",
     "ipa": "[d]",
     "fa": "د",
+    "en": "d",
     "type": "consonant",
     "example": {
       "ru": "дом",
-      "fa": "خانه"
+      "fa": "خانه",
+      "en": "house"
     }
   },
   {
@@ -84,10 +95,12 @@ export const alphabet: Letter[] = [
     "name": "е",
     "ipa": "[je]",
     "fa": "یِ",
+    "en": "ye",
     "type": "vowel",
     "example": {
       "ru": "еда",
-      "fa": "غذا"
+      "fa": "غذا",
+      "en": "food"
     }
   },
   {
@@ -97,10 +110,12 @@ export const alphabet: Letter[] = [
     "name": "ё",
     "ipa": "[jo]",
     "fa": "یو",
+    "en": "yo",
     "type": "vowel",
     "example": {
       "ru": "ёлка",
-      "fa": "درخت کاج"
+      "fa": "درخت کاج",
+      "en": "fir tree"
     }
   },
   {
@@ -110,10 +125,12 @@ export const alphabet: Letter[] = [
     "name": "жэ",
     "ipa": "[ʐ]",
     "fa": "ژ",
+    "en": "zh",
     "type": "consonant",
     "example": {
       "ru": "жизнь",
-      "fa": "زندگی"
+      "fa": "زندگی",
+      "en": "life"
     }
   },
   {
@@ -123,10 +140,12 @@ export const alphabet: Letter[] = [
     "name": "зэ",
     "ipa": "[z]",
     "fa": "ز",
+    "en": "z",
     "type": "consonant",
     "example": {
       "ru": "зима",
-      "fa": "زمستان"
+      "fa": "زمستان",
+      "en": "winter"
     }
   },
   {
@@ -136,10 +155,12 @@ export const alphabet: Letter[] = [
     "name": "и",
     "ipa": "[i]",
     "fa": "ای",
+    "en": "i",
     "type": "vowel",
     "example": {
       "ru": "имя",
-      "fa": "اسم"
+      "fa": "اسم",
+      "en": "name"
     }
   },
   {
@@ -149,10 +170,12 @@ export const alphabet: Letter[] = [
     "name": "и краткое",
     "ipa": "[j]",
     "fa": "ی کوتاه",
+    "en": "y (short i)",
     "type": "consonant",
     "example": {
       "ru": "чай",
-      "fa": "چای"
+      "fa": "چای",
+      "en": "tea"
     }
   },
   {
@@ -162,10 +185,12 @@ export const alphabet: Letter[] = [
     "name": "ка",
     "ipa": "[k]",
     "fa": "ک",
+    "en": "k",
     "type": "consonant",
     "example": {
       "ru": "кот",
-      "fa": "گربه"
+      "fa": "گربه",
+      "en": "cat"
     }
   },
   {
@@ -175,10 +200,12 @@ export const alphabet: Letter[] = [
     "name": "эль",
     "ipa": "[l]",
     "fa": "ل",
+    "en": "l",
     "type": "consonant",
     "example": {
       "ru": "лампа",
-      "fa": "لامپ"
+      "fa": "لامپ",
+      "en": "lamp"
     }
   },
   {
@@ -188,10 +215,12 @@ export const alphabet: Letter[] = [
     "name": "эм",
     "ipa": "[m]",
     "fa": "م",
+    "en": "m",
     "type": "consonant",
     "example": {
       "ru": "мама",
-      "fa": "مادر"
+      "fa": "مادر",
+      "en": "mother"
     }
   },
   {
@@ -201,10 +230,12 @@ export const alphabet: Letter[] = [
     "name": "эн",
     "ipa": "[n]",
     "fa": "ن",
+    "en": "n",
     "type": "consonant",
     "example": {
       "ru": "нос",
-      "fa": "بینی"
+      "fa": "بینی",
+      "en": "nose"
     }
   },
   {
@@ -214,10 +245,12 @@ export const alphabet: Letter[] = [
     "name": "о",
     "ipa": "[o]",
     "fa": "اُ",
+    "en": "o",
     "type": "vowel",
     "example": {
       "ru": "окно",
-      "fa": "پنجره"
+      "fa": "پنجره",
+      "en": "window"
     }
   },
   {
@@ -227,10 +260,12 @@ export const alphabet: Letter[] = [
     "name": "пэ",
     "ipa": "[p]",
     "fa": "پ",
+    "en": "p",
     "type": "consonant",
     "example": {
       "ru": "папа",
-      "fa": "پدر"
+      "fa": "پدر",
+      "en": "father"
     }
   },
   {
@@ -240,10 +275,12 @@ export const alphabet: Letter[] = [
     "name": "эр",
     "ipa": "[r]",
     "fa": "ر",
+    "en": "r",
     "type": "consonant",
     "example": {
       "ru": "работа",
-      "fa": "کار"
+      "fa": "کار",
+      "en": "work"
     }
   },
   {
@@ -253,10 +290,12 @@ export const alphabet: Letter[] = [
     "name": "эс",
     "ipa": "[s]",
     "fa": "س",
+    "en": "s",
     "type": "consonant",
     "example": {
       "ru": "спасибо",
-      "fa": "متشکرم"
+      "fa": "متشکرم",
+      "en": "thank you"
     }
   },
   {
@@ -266,10 +305,12 @@ export const alphabet: Letter[] = [
     "name": "тэ",
     "ipa": "[t]",
     "fa": "ت",
+    "en": "t",
     "type": "consonant",
     "example": {
       "ru": "такси",
-      "fa": "تاکسی"
+      "fa": "تاکسی",
+      "en": "taxi"
     }
   },
   {
@@ -279,10 +320,12 @@ export const alphabet: Letter[] = [
     "name": "у",
     "ipa": "[u]",
     "fa": "اُو",
+    "en": "u",
     "type": "vowel",
     "example": {
       "ru": "утро",
-      "fa": "صبح"
+      "fa": "صبح",
+      "en": "morning"
     }
   },
   {
@@ -292,10 +335,12 @@ export const alphabet: Letter[] = [
     "name": "эф",
     "ipa": "[f]",
     "fa": "ف",
+    "en": "f",
     "type": "consonant",
     "example": {
       "ru": "фото",
-      "fa": "عکس"
+      "fa": "عکس",
+      "en": "photo"
     }
   },
   {
@@ -305,10 +350,12 @@ export const alphabet: Letter[] = [
     "name": "ха",
     "ipa": "[x]",
     "fa": "خ",
+    "en": "kh",
     "type": "consonant",
     "example": {
       "ru": "хлеб",
-      "fa": "نان"
+      "fa": "نان",
+      "en": "bread"
     }
   },
   {
@@ -318,10 +365,12 @@ export const alphabet: Letter[] = [
     "name": "цэ",
     "ipa": "[ts]",
     "fa": "تس",
+    "en": "ts",
     "type": "consonant",
     "example": {
       "ru": "цветок",
-      "fa": "گل"
+      "fa": "گل",
+      "en": "flower"
     }
   },
   {
@@ -331,10 +380,12 @@ export const alphabet: Letter[] = [
     "name": "че",
     "ipa": "[tʃ]",
     "fa": "چ",
+    "en": "ch",
     "type": "consonant",
     "example": {
       "ru": "час",
-      "fa": "ساعت"
+      "fa": "ساعت",
+      "en": "hour"
     }
   },
   {
@@ -344,10 +395,12 @@ export const alphabet: Letter[] = [
     "name": "ша",
     "ipa": "[ʂ]",
     "fa": "ش",
+    "en": "sh",
     "type": "consonant",
     "example": {
       "ru": "школа",
-      "fa": "مدرسه"
+      "fa": "مدرسه",
+      "en": "school"
     }
   },
   {
@@ -357,10 +410,12 @@ export const alphabet: Letter[] = [
     "name": "ща",
     "ipa": "[ɕː]",
     "fa": "ش (کشیده)",
+    "en": "shch",
     "type": "consonant",
     "example": {
       "ru": "борщ",
-      "fa": "سوپ بورش"
+      "fa": "سوپ بورش",
+      "en": "borscht"
     }
   },
   {
@@ -370,10 +425,12 @@ export const alphabet: Letter[] = [
     "name": "твёрдый знак",
     "ipa": "",
     "fa": "نشانهٔ سخت",
+    "en": "hard sign",
     "type": "sign",
     "example": {
       "ru": "объект",
-      "fa": "شیء"
+      "fa": "شیء",
+      "en": "object"
     }
   },
   {
@@ -383,10 +440,12 @@ export const alphabet: Letter[] = [
     "name": "ы",
     "ipa": "[ɨ]",
     "fa": "ای (پشت)",
+    "en": "y (central vowel)",
     "type": "vowel",
     "example": {
       "ru": "сын",
-      "fa": "پسر"
+      "fa": "پسر",
+      "en": "son"
     }
   },
   {
@@ -396,10 +455,12 @@ export const alphabet: Letter[] = [
     "name": "мягкий знак",
     "ipa": "",
     "fa": "نشانهٔ نرم",
+    "en": "soft sign",
     "type": "sign",
     "example": {
       "ru": "семья",
-      "fa": "خانواده"
+      "fa": "خانواده",
+      "en": "family"
     }
   },
   {
@@ -409,10 +470,12 @@ export const alphabet: Letter[] = [
     "name": "э",
     "ipa": "[e]",
     "fa": "اِ",
+    "en": "e",
     "type": "vowel",
     "example": {
       "ru": "это",
-      "fa": "این"
+      "fa": "این",
+      "en": "this"
     }
   },
   {
@@ -422,10 +485,12 @@ export const alphabet: Letter[] = [
     "name": "ю",
     "ipa": "[ju]",
     "fa": "یو",
+    "en": "yu",
     "type": "vowel",
     "example": {
       "ru": "юг",
-      "fa": "جنوب"
+      "fa": "جنوب",
+      "en": "south"
     }
   },
   {
@@ -435,13 +500,16 @@ export const alphabet: Letter[] = [
     "name": "я",
     "ipa": "[ja]",
     "fa": "یا",
+    "en": "ya",
     "type": "vowel",
     "example": {
       "ru": "я",
-      "fa": "من"
+      "fa": "من",
+      "en": "I"
     }
   }
 ];
+
 
 export const VOWELS = alphabet.filter((l) => l.type === "vowel");
 export const CONSONANTS = alphabet.filter((l) => l.type === "consonant");
